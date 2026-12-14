@@ -14,10 +14,15 @@ from fastapi.responses import JSONResponse
 
 app = FastAPI(title="VoxVought Video Backend")
 
+raw_origins = os.getenv("ALLOW_ORIGINS") or os.getenv("allow_origins") or "https://voxvought.vercel.app"
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+if not allowed_origins:
+    allowed_origins = ["https://voxvought.vercel.app"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials="*" not in allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -109,4 +114,5 @@ async def transcribe(file: UploadFile = File(...), language: str = Form(None)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("server:app", host="0.0.0.0", port=port, reload=True)
