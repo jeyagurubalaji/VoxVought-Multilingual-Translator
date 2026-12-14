@@ -3,7 +3,7 @@
  * Backend: Whisper transcription only
  */
 
-const BACKEND_URL = "http://localhost:8000";
+const BACKEND_URL = "https://voxvought-backend.onrender.com";
 
 function initVideoMode() {
   const videoInput = document.getElementById("videoInput");
