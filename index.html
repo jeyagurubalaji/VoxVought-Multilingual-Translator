@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxVought — Instant Translator</title>
+  <link rel="icon" type="image/png" href="assets/translate.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+      <div class="header-top">
+        <div class="logo">
+          <img src="assets/translate.png" alt="VoxVought" class="logo-img" />
+          <h1>VoxVought</h1>
+        </div>
+        <button id="menuBtn" class="menu-btn" aria-label="Open menu" title="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <p class="tagline">Instant, free translation in your browser</p>
+
+      <!-- Side Menu -->
+      <nav id="sideMenu" class="side-menu">
+        <div class="side-menu-header">
+          <span>Translation Modes</span>
+          <button id="closeMenuBtn" class="close-menu-btn" aria-label="Close menu">✕</button>
+        </div>
+        <ul class="menu-list">
+          <li><button class="menu-item active" data-mode="text">📝 Text Translation</button></li>
+          <li><button class="menu-item" data-mode="image">🖼️ Image Text</button></li>
+          <li><button class="menu-item" data-mode="document">📄 Document</button></li>
+          <li><button class="menu-item" data-mode="video">🎬 Video Text</button></li>
+        </ul>
+        <div class="menu-footer">
+          <small>Free • Runs in your browser</small>
+        </div>
+      </nav>
+      <div id="menuOverlay" class="menu-overlay"></div>
+    </header>
+
+    <!-- ========== MAIN ========== -->
+    <main class="main">
+      <div class="translator-card">
+
+        <!-- Language Selectors (shared) -->
+        <div class="lang-bar">
+          <div class="lang-select-group">
+            <label for="sourceLang">From</label>
+            <select id="sourceLang" class="lang-select"></select>
+          </div>
+          <button id="swapBtn" class="swap-btn" title="Swap languages" aria-label="Swap languages">⇄</button>
+          <div class="lang-select-group">
+            <label for="targetLang">To</label>
+            <select id="targetLang" class="lang-select"></select>
+          </div>
+        </div>
+
+        <!-- ===== TEXT MODE ===== -->
+        <div id="mode-text" class="mode-panel active">
+          <div class="panels">
+            <div class="panel input-panel">
+              <div class="panel-header">
+                <span class="panel-label">Original</span>
+                <span id="charCount" class="char-count">0 characters</span>
+              </div>
+              <textarea id="sourceText" placeholder="Type or paste text to translate..." rows="8"></textarea>
+              <div class="panel-actions">
+                <button id="clearBtn" class="action-btn">Clear</button>
+              </div>
+            </div>
+            <div class="panel output-panel">
+              <div class="panel-header">
+                <span class="panel-label">Translation</span>
+                <span id="detectedLang" class="detected-lang"></span>
+              </div>
+              <div id="outputArea" class="output-area">
+                <p class="placeholder-text">Translation will appear here</p>
+              </div>
+              <div class="panel-actions">
+                <button id="copyBtn" class="action-btn" disabled>📋 Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ===== IMAGE MODE ===== -->
+        <div id="mode-image" class="mode-panel">
+          <div class="mode-info">
+            <p>Upload an image containing text. The app will extract the text (OCR) and translate it.</p>
+          </div>
+          <div class="upload-zone" id="imageDropZone">
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <div class="upload-content">
+              <span class="upload-icon">🖼️</span>
+              <p>Click or drop an image here</p>
+              <small>PNG, JPG, WEBP</small>
+            </div>
+          </div>
+          <div id="imagePreview" class="image-preview hidden"></div>
+          <div class="panels">
+            <div class="panel">
+              <div class="panel-header"><span class="panel-label">Extracted Text</span></div>
+              <div id="imageSourceText" class="output-area">
+                <p class="placeholder-text">Text from image will appear here…</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><span class="panel-label">Translation</span></div>
+              <div id="imageOutputText" class="output-area">
+                <p class="placeholder-text">Translated text will appear here…</p>
+              </div>
+              <div class="panel-actions">
+                <button id="imageCopyBtn" class="action-btn" disabled>📋 Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== DOCUMENT MODE ===== -->
+        <div id="mode-document" class="mode-panel">
+          <div class="mode-info">
+            <p>Upload a document and the app will extract the text and translate it.</p>
+            <p class="hint">Supported: PDF, Word (.docx), PowerPoint (.pptx), Text (.txt), RTF</p>
+          </div>
+          <div class="upload-zone" id="docDropZone">
+            <input type="file" id="docInput"
+              accept=".txt,.pdf,.docx,.pptx,.rtf,.odt,.csv,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              hidden />
+            <div class="upload-content">
+              <span class="upload-icon">📄</span>
+              <p>Click or drop a document here</p>
+              <small>PDF • Word • PowerPoint • TXT • RTF</small>
+            </div>
+          </div>
+          <div id="docFileInfo" class="doc-file-info hidden"></div>
+          <div class="panels">
+            <div class="panel">
+              <div class="panel-header"><span class="panel-label">Extracted Text</span></div>
+              <textarea id="docSourceText" placeholder="Or paste document text here…" rows="8"></textarea>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><span class="panel-label">Translation</span></div>
+              <div id="docOutputText" class="output-area">
+                <p class="placeholder-text">Translated document will appear here…</p>
+              </div>
+              <div class="panel-actions">
+                <button id="docCopyBtn" class="action-btn" disabled>📋 Copy</button>
+                <button id="docDownloadBtn" class="action-btn" disabled>⬇️ Download .txt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIDEO MODE ===== -->
+        <div id="mode-video" class="mode-panel">
+          <div class="backend-status" id="backendStatus">Checking backend…</div>
+          <div class="upload-zone" id="videoDropZone">
+            <input type="file" id="videoInput"
+              accept="video/*,audio/*,.mp4,.webm,.mkv,.mov,.avi,.mp3,.wav,.m4a,.ogg"
+              hidden />
+            <div class="upload-content">
+              <span class="upload-icon">🎬</span>
+              <p>Click or drop a movie / video / audio file here</p>
+              <small>MP4 • WEBM • MKV • MOV • MP3 • WAV</small>
+            </div>
+          </div>
+          <div id="videoFileInfo" class="doc-file-info hidden"></div>
+          <div class="panels">
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-label">Transcript (Original)</span>
+                <span id="videoDetectedLang" class="detected-lang"></span>
+              </div>
+              <div id="videoSourceText" class="output-area">
+                <p class="placeholder-text">Speech transcript will appear here…</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><span class="panel-label">Translation</span></div>
+              <div id="videoOutputText" class="output-area">
+                <p class="placeholder-text">Translated text will appear here…</p>
+              </div>
+              <div class="panel-actions" style="flex-wrap:wrap">
+                <button id="videoCopyBtn" class="action-btn" disabled>📋 Copy</button>
+                <button id="videoDownloadTxtBtn" class="action-btn" disabled>⬇️ TXT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Translate Button (Text + Document modes) -->
+        <div class="controls">
+          <button id="translateBtn" class="translate-btn">
+            <span class="btn-text">Translate</span>
+            <span class="spinner hidden"></span>
+          </button>
+        </div>
+        <p id="statusMsg" class="status-msg"></p>
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 VoxVought. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <!-- App modules -->
+  <script src="js/languages.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/translator.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/text-mode.js"></script>
+  <script src="js/image-mode.js"></script>
+  <script src="js/document-mode.js"></script>
+  <script src="js/video-mode.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
