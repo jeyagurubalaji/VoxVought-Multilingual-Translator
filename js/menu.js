@@ -11,7 +11,6 @@ function initMenu() {
   const menuOverlay = document.getElementById("menuOverlay");
   const menuItems = document.querySelectorAll(".menu-item");
   const modePanels = document.querySelectorAll(".mode-panel");
-  const translateControls = document.querySelector(".controls");
 
   function openMenu() {
     sideMenu?.classList.add("open");
@@ -21,6 +20,15 @@ function initMenu() {
   function closeMenu() {
     sideMenu?.classList.remove("open");
     menuOverlay?.classList.remove("open");
+  }
+
+  function switchMode(mode) {
+    currentMode = mode;
+
+    menuItems.forEach((i) => i.classList.toggle("active", i.dataset.mode === mode));
+    modePanels.forEach((p) => p.classList.toggle("active", p.id === `mode-${mode}`));
+
+    setStatus("");
   }
 
   menuBtn?.addEventListener("click", openMenu);
@@ -34,20 +42,6 @@ function initMenu() {
       closeMenu();
     });
   });
-
-  function switchMode(mode) {
-    currentMode = mode;
-
-    menuItems.forEach((i) => i.classList.toggle("active", i.dataset.mode === mode));
-    modePanels.forEach((p) => p.classList.toggle("active", p.id === `mode-${mode}`));
-
-    if (translateControls) {
-      translateControls.style.display =
-        mode === "text" || mode === "document" ? "flex" : "none";
-    }
-
-    setStatus("");
-  }
 
   // Expose for other modules
   window.getCurrentMode = () => currentMode;
