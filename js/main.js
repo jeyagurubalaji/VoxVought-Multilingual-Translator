@@ -5,6 +5,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   populateLanguageSelects();
 
+  initStorageFeatures();
   initMenu();
   initTextMode();
   initDocumentMode();
