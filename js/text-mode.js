@@ -13,15 +13,17 @@ function initTextMode() {
   const swapBtn = document.getElementById("swapBtn");
   const clearBtn = document.getElementById("clearBtn");
   const copyBtn = document.getElementById("copyBtn");
+  const favBtn = document.getElementById("favBtn");
   const outputArea = document.getElementById("outputArea");
   const detectedLang = document.getElementById("detectedLang");
 
   function enableOutputActions(enabled) {
     if (copyBtn) copyBtn.disabled = !enabled;
+    if (favBtn) favBtn.disabled = !enabled;
   }
 
   async function handleTranslate() {
-    if (window.getCurrentMode && window.getCurrentMode() === "document") return;
+    if (window.getCurrentMode && window.getCurrentMode() !== "text") return;
 
     const text = sourceText?.value.trim();
     if (!text) {
@@ -54,9 +56,21 @@ function initTextMode() {
       if (outputArea) outputArea.textContent = currentTranslation || "(empty result)";
       enableOutputActions(!!currentTranslation);
 
+      const resolvedFrom = from === "auto" && result.detected ? result.detected : from;
+
       if (from === "auto" && result.detected) {
         const name = getLangName(result.detected) || result.detected;
         if (detectedLang) detectedLang.textContent = `Detected: ${name}`;
+      }
+
+      if (currentTranslation && typeof addTranslationHistory === "function") {
+        addTranslationHistory({
+          mode: "text",
+          from: resolvedFrom,
+          to,
+          source: text,
+          translated: currentTranslation,
+        });
       }
 
       setStatus("Done", "success");
@@ -92,16 +106,20 @@ function initTextMode() {
       currentTranslation = original;
       if (outputArea) outputArea.textContent = original;
       updateCharCount();
+      if (typeof updateFavoriteButtons === "function") updateFavoriteButtons();
     }
   }
 
   // Events
   translateBtn?.addEventListener("click", () => {
-    if (window.getCurrentMode && window.getCurrentMode() === "document") return;
+    if (window.getCurrentMode && window.getCurrentMode() !== "text") return;
     handleTranslate();
   });
 
-  sourceText?.addEventListener("input", updateCharCount);
+  sourceText?.addEventListener("input", () => {
+    updateCharCount();
+    if (typeof updateFavoriteButtons === "function") updateFavoriteButtons();
+  });
 
   sourceText?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -120,6 +138,7 @@ function initTextMode() {
     currentTranslation = "";
     if (detectedLang) detectedLang.textContent = "";
     enableOutputActions(false);
+    if (typeof updateFavoriteButtons === "function") updateFavoriteButtons();
     updateCharCount();
     setStatus("");
     sourceText?.focus();
@@ -134,6 +153,20 @@ function initTextMode() {
     } catch {
       setStatus("Copy failed", "error");
     }
+  });
+
+  favBtn?.addEventListener("click", () => {
+    const text = sourceText?.value.trim();
+    if (!text || !currentTranslation || typeof toggleFavoriteEntry !== "function") return;
+    const added = toggleFavoriteEntry({
+      mode: "text",
+      from: sourceLang?.value || "auto",
+      to: targetLang?.value || "en",
+      source: text,
+      translated: currentTranslation,
+    });
+    setStatus(added ? "Added to favorites!" : "Removed from favorites", "success");
+    setTimeout(() => setStatus(""), 2000);
   });
 
   // Initial
