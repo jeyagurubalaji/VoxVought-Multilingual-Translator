@@ -11,6 +11,8 @@ function initMenu() {
   const menuOverlay = document.getElementById("menuOverlay");
   const menuItems = document.querySelectorAll(".menu-item");
   const modePanels = document.querySelectorAll(".mode-panel");
+  const translateControls = document.querySelector(".controls");
+  const langBar = document.querySelector(".lang-bar");
 
   function openMenu() {
     sideMenu?.classList.add("open");
@@ -27,6 +29,14 @@ function initMenu() {
 
     menuItems.forEach((i) => i.classList.toggle("active", i.dataset.mode === mode));
     modePanels.forEach((p) => p.classList.toggle("active", p.id === `mode-${mode}`));
+
+    const isEditorMode = mode === "text" || mode === "document";
+    if (translateControls) {
+      translateControls.style.display = isEditorMode ? "flex" : "none";
+    }
+    if (langBar) {
+      langBar.style.display = isEditorMode ? "flex" : "none";
+    }
 
     setStatus("");
   }
