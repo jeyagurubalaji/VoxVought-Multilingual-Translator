@@ -20,21 +20,34 @@
         <img src="assets/translate.png" alt="VoxVought" class="logo-img" />
         <h1>VoxVought</h1>
       </div>
-      <button id="menuBtn" class="menu-btn" aria-label="Open menu" title="Menu">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="theme-btn" aria-label="Switch to light mode" title="Switch to light mode">☀️</button>
+        <button id="menuBtn" class="menu-btn" aria-label="Open menu" title="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
     <p class="tagline">Instant, free translation in your browser</p>
 
     <!-- Side Menu -->
     <nav id="sideMenu" class="side-menu">
       <div class="side-menu-header">
-        <span>Translation Modes</span>
+        <span>Menu</span>
         <button id="closeMenuBtn" class="close-menu-btn" aria-label="Close menu">✕</button>
       </div>
       <ul class="menu-list">
         <li><button class="menu-item active" data-mode="text">📝 Text Translation</button></li>
         <li><button class="menu-item" data-mode="document">📄 Document</button></li>
+        <li>
+          <button class="menu-item" data-mode="history">
+            🕒 History <span id="historyCountBadge" class="badge">0</span>
+          </button>
+        </li>
+        <li>
+          <button class="menu-item" data-mode="favorites">
+            ⭐ Favorites <span id="favCountBadge" class="badge">0</span>
+          </button>
+        </li>
       </ul>
       <div class="menu-footer">
         <small>Free • Runs in your browser</small>
@@ -83,6 +96,7 @@
             </div>
             <div class="panel-actions">
               <button id="copyBtn" class="action-btn" disabled>📋 Copy</button>
+              <button id="favBtn" class="action-btn" disabled>☆ Favorite</button>
             </div>
           </div>
         </div>
@@ -118,9 +132,34 @@
             <div class="panel-actions">
               <button id="docCopyBtn" class="action-btn" disabled>📋 Copy</button>
               <button id="docDownloadBtn" class="action-btn" disabled>⬇️ Download .txt</button>
+              <button id="docFavBtn" class="action-btn" disabled>☆ Favorite</button>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- ===== HISTORY MODE ===== -->
+      <div id="mode-history" class="mode-panel">
+        <div class="saved-header">
+          <div>
+            <h3>Translation History</h3>
+            <p class="saved-sub">Your recent translations saved locally in this browser</p>
+          </div>
+          <button id="clearHistoryBtn" class="action-btn">🗑️ Clear History</button>
+        </div>
+        <div id="historyList" class="saved-list"></div>
+      </div>
+
+      <!-- ===== FAVORITES MODE ===== -->
+      <div id="mode-favorites" class="mode-panel">
+        <div class="saved-header">
+          <div>
+            <h3>Favorite Translations</h3>
+            <p class="saved-sub">Starred translations for quick access</p>
+          </div>
+          <button id="clearFavoritesBtn" class="action-btn">🗑️ Clear Favorites</button>
+        </div>
+        <div id="favoritesList" class="saved-list"></div>
       </div>
 
       <!-- Translate Button (Text + Document modes) -->
@@ -149,6 +188,7 @@
 <script src="js/languages.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/translator.js"></script>
+<script src="js/storage.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/text-mode.js"></script>
 <script src="js/document-mode.js"></script>
