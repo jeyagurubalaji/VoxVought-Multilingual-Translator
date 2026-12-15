@@ -3,6 +3,7 @@ VoxVought Video Backend
 Whisper transcription only (no TTS / voice generation)
 """
 
+import gc
 import os
 import tempfile
 import traceback
@@ -14,7 +15,11 @@ from fastapi.responses import JSONResponse
 
 app = FastAPI(title="VoxVought Video Backend")
 
-raw_origins = os.getenv("ALLOW_ORIGINS") or os.getenv("allow_origins") or "https://voxvought.vercel.app"
+raw_origins = (
+    os.getenv("ALLOW_ORIGINS")
+    or os.getenv("allow_origins")
+    or "https://voxvought.vercel.app"
+)
 allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 if not allowed_origins:
     allowed_origins = ["https://voxvought.vercel.app"]
@@ -29,6 +34,9 @@ app.add_middleware(
 
 model = None
 MODEL_SIZE = os.getenv("WHISPER_MODEL", "tiny")
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "25"))
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+CHUNK_SIZE = 1024 * 1024  # 1 MB
 
 
 def get_model():
@@ -36,7 +44,13 @@ def get_model():
     if model is None:
         from faster_whisper import WhisperModel
         print(f"Loading Whisper model: {MODEL_SIZE} ...")
-        model = WhisperModel(MODEL_SIZE, device="cpu", compute_type="int8")
+        model = WhisperModel(
+            MODEL_SIZE,
+            device="cpu",
+            compute_type="int8",
+            cpu_threads=1,
+            num_workers=1,
+        )
         print("Model loaded.")
     return model
 
@@ -60,9 +74,20 @@ async def transcribe(file: UploadFile = File(...), language: str = Form(None)):
     tmp_path = None
 
     try:
+        total_bytes = 0
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp_path = tmp.name
-            tmp.write(await file.read())
+            while True:
+                chunk = await file.read(CHUNK_SIZE)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > MAX_UPLOAD_BYTES:
+                    raise HTTPException(
+                        413,
+                        f"File exceeds the {MAX_UPLOAD_MB} MB limit for free-tier processing. Please upload a smaller clip.",
+                    )
+                tmp.write(chunk)
 
         whisper = get_model()
         lang_arg = language if language and language not in ("auto", "null", "") else None
@@ -110,6 +135,7 @@ async def transcribe(file: UploadFile = File(...), language: str = Form(None)):
                 os.unlink(tmp_path)
             except Exception:
                 pass
+        gc.collect()
 
 
 if __name__ == "__main__":
