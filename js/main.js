@@ -7,9 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initMenu();
   initTextMode();
-  initImageMode();
   initDocumentMode();
-  initVideoMode();
 
   console.log("VoxVought ready");
 });
