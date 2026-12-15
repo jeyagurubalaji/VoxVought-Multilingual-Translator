@@ -10,6 +10,7 @@ function initDocumentMode() {
   const docOutputText = document.getElementById("docOutputText");
   const docCopyBtn = document.getElementById("docCopyBtn");
   const docDownloadBtn = document.getElementById("docDownloadBtn");
+  const docFavBtn = document.getElementById("docFavBtn");
   const docFileInfo = document.getElementById("docFileInfo");
   const sourceLang = document.getElementById("sourceLang");
   const targetLang = document.getElementById("targetLang");
@@ -63,6 +64,7 @@ function initDocumentMode() {
     }
     if (docCopyBtn) docCopyBtn.disabled = true;
     if (docDownloadBtn) docDownloadBtn.disabled = true;
+    if (docFavBtn) docFavBtn.disabled = true;
     setStatus("Reading document…");
 
     try {
@@ -202,6 +204,7 @@ function initDocumentMode() {
       }
       if (docCopyBtn) docCopyBtn.disabled = true;
       if (docDownloadBtn) docDownloadBtn.disabled = true;
+      if (docFavBtn) docFavBtn.disabled = true;
 
       try {
         const from = sourceLang?.value === "auto" ? "auto" : sourceLang?.value;
@@ -210,6 +213,18 @@ function initDocumentMode() {
         if (docOutputText) docOutputText.textContent = result.translated;
         if (docCopyBtn) docCopyBtn.disabled = false;
         if (docDownloadBtn) docDownloadBtn.disabled = false;
+        if (docFavBtn) docFavBtn.disabled = false;
+
+        if (result.translated && typeof addTranslationHistory === "function") {
+          addTranslationHistory({
+            mode: "document",
+            from: from === "auto" && result.detected ? result.detected : from,
+            to,
+            source: text,
+            translated: result.translated,
+          });
+        }
+
         setStatus("Done", "success");
       } catch (err) {
         if (docOutputText) {
@@ -225,7 +240,7 @@ function initDocumentMode() {
 
   docCopyBtn?.addEventListener("click", async () => {
     const text = docOutputText?.textContent;
-    if (text && !text.includes("appear here")) {
+    if (text && !docOutputText.querySelector(".placeholder-text")) {
       await navigator.clipboard.writeText(text);
       setStatus("Copied!", "success");
     }
@@ -233,7 +248,30 @@ function initDocumentMode() {
 
   docDownloadBtn?.addEventListener("click", () => {
     const text = docOutputText?.textContent;
-    if (!text || text.includes("appear here")) return;
+    if (!text || docOutputText.querySelector(".placeholder-text")) return;
     downloadFile(text, "translated-document.txt");
+  });
+
+  docFavBtn?.addEventListener("click", () => {
+    const source = docSourceText?.value.trim();
+    const translated = docOutputText?.textContent || "";
+    if (
+      !source ||
+      !translated ||
+      docOutputText.querySelector(".placeholder-text") ||
+      typeof toggleFavoriteEntry !== "function"
+    ) {
+      return;
+    }
+
+    const added = toggleFavoriteEntry({
+      mode: "document",
+      from: sourceLang?.value || "auto",
+      to: targetLang?.value || "en",
+      source,
+      translated,
+    });
+    setStatus(added ? "Added to favorites!" : "Removed from favorites", "success");
+    setTimeout(() => setStatus(""), 2000);
   });
 }
