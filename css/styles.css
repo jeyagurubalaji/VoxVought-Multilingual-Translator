@@ -752,3 +752,135 @@ textarea::placeholder {
     font-size: 1.6rem;
   }
 }
+
+/* ========== Word Definition & Pronunciation Card ========== */
+.definition-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.definition-card.hidden {
+  display: none;
+}
+
+.dict-loading {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.dict-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dict-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.dict-audio-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--primary), #5b3fd4);
+  color: #ffffff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+  flex-shrink: 0;
+}
+
+.dict-audio-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 4px 14px rgba(124, 92, 255, 0.4);
+}
+
+.dict-word {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.dict-phonetic {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.dict-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+  background: rgba(124, 92, 255, 0.12);
+  border: 1px solid rgba(124, 92, 255, 0.25);
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+}
+
+.dict-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.dict-pos {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+
+.dict-defs {
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dict-def-text {
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.dict-example {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 0.15rem;
+}
+
+.dict-synonyms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.dict-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.15rem 0.55rem;
+  color: var(--text);
+  font-size: 0.78rem;
+}
