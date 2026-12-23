@@ -884,3 +884,112 @@ textarea::placeholder {
   color: var(--text);
   font-size: 0.78rem;
 }
+
+/* ========== Practice Mode (Nova Coach) ========== */
+.practice-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.practice-stats {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.practice-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.practice-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.practice-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.practice-prompt {
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.practice-model-hint {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.practice-bank-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.practice-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.word-chip {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.word-chip.used {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.practice-check-btn {
+  margin-left: auto;
+  padding: 0.55rem 1.25rem;
+  min-width: auto;
+  font-size: 0.92rem;
+}
+
+.practice-feedback {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.practice-feedback.hidden {
+  display: none;
+}
+
+.practice-score {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.practice-tip {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
