@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initMenu();
   initTextMode();
   initDocumentMode();
+  initPracticeMode();
 
   console.log("VoxVought ready");
 });
