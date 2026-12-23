@@ -38,6 +38,7 @@
       <ul class="menu-list">
         <li><button class="menu-item active" data-mode="text">📝 Text Translation</button></li>
         <li><button class="menu-item" data-mode="document">📄 Document</button></li>
+        <li><button class="menu-item" data-mode="practice">🎯 Practice (Nova)</button></li>
         <li>
           <button class="menu-item" data-mode="history">
             🕒 History <span id="historyCountBadge" class="badge">0</span>
@@ -143,6 +144,9 @@
         </div>
       </div>
 
+      <!-- ===== PRACTICE MODE ===== -->
+      <div id="mode-practice" class="mode-panel"></div>
+
       <!-- ===== HISTORY MODE ===== -->
       <div id="mode-history" class="mode-panel">
         <div class="saved-header">
@@ -198,6 +202,7 @@
 <script src="js/menu.js"></script>
 <script src="js/text-mode.js"></script>
 <script src="js/document-mode.js"></script>
+<script src="js/practice-mode.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
