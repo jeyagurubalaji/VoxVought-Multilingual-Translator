@@ -35,7 +35,10 @@ function initMenu() {
       translateControls.style.display = isEditorMode ? "flex" : "none";
     }
     if (langBar) {
-      langBar.style.display = isEditorMode ? "flex" : "none";
+      langBar.style.display = mode === "practice" || isEditorMode ? "flex" : "none";
+      if (mode === "practice") {
+        langBar.style.display = "none";
+      }
     }
 
     setStatus("");
