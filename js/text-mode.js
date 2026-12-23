@@ -4,6 +4,7 @@
 
 let currentTranslation = "";
 let isTranslating = false;
+let lastDetectedLang = "";
 
 function initTextMode() {
   const sourceText = document.getElementById("sourceText");
@@ -14,12 +15,15 @@ function initTextMode() {
   const clearBtn = document.getElementById("clearBtn");
   const copyBtn = document.getElementById("copyBtn");
   const favBtn = document.getElementById("favBtn");
+  const sourceListenBtn = document.getElementById("sourceListenBtn");
+  const targetListenBtn = document.getElementById("targetListenBtn");
   const outputArea = document.getElementById("outputArea");
   const detectedLang = document.getElementById("detectedLang");
 
   function enableOutputActions(enabled) {
     if (copyBtn) copyBtn.disabled = !enabled;
     if (favBtn) favBtn.disabled = !enabled;
+    if (targetListenBtn) targetListenBtn.disabled = !enabled;
   }
 
   async function handleTranslate() {
@@ -37,6 +41,7 @@ function initTextMode() {
     setLoading(true);
     setStatus("Working…");
     enableOutputActions(false);
+    if (typeof clearDefinitionCard === "function") clearDefinitionCard();
     if (outputArea) outputArea.innerHTML = `<p class="placeholder-text">Translating…</p>`;
     if (detectedLang) detectedLang.textContent = "";
 
@@ -57,6 +62,7 @@ function initTextMode() {
       enableOutputActions(!!currentTranslation);
 
       const resolvedFrom = from === "auto" && result.detected ? result.detected : from;
+      lastDetectedLang = resolvedFrom;
 
       if (from === "auto" && result.detected) {
         const name = getLangName(result.detected) || result.detected;
@@ -71,6 +77,26 @@ function initTextMode() {
           source: text,
           translated: currentTranslation,
         });
+      }
+
+      // Show dictionary definition & audio for single English words
+      if (typeof renderDefinitionCard === "function") {
+        const sourceIsEn =
+          (resolvedFrom === "en" || from === "en") &&
+          typeof isSingleWord === "function" &&
+          isSingleWord(text);
+        const targetIsEn =
+          to === "en" &&
+          typeof isSingleWord === "function" &&
+          isSingleWord(currentTranslation);
+
+        if (sourceIsEn) {
+          renderDefinitionCard(text);
+        } else if (targetIsEn) {
+          renderDefinitionCard(currentTranslation);
+        } else {
+          clearDefinitionCard();
+        }
       }
 
       setStatus("Done", "success");
@@ -136,8 +162,10 @@ function initTextMode() {
       outputArea.innerHTML = `<p class="placeholder-text">Translation will appear here</p>`;
     }
     currentTranslation = "";
+    lastDetectedLang = "";
     if (detectedLang) detectedLang.textContent = "";
     enableOutputActions(false);
+    if (typeof clearDefinitionCard === "function") clearDefinitionCard();
     if (typeof updateFavoriteButtons === "function") updateFavoriteButtons();
     updateCharCount();
     setStatus("");
@@ -167,6 +195,33 @@ function initTextMode() {
     });
     setStatus(added ? "Added to favorites!" : "Removed from favorites", "success");
     setTimeout(() => setStatus(""), 2000);
+  });
+
+  sourceListenBtn?.addEventListener("click", () => {
+    const text = sourceText?.value.trim();
+    if (!text) {
+      setStatus("Enter text to listen.", "error");
+      return;
+    }
+    const lang =
+      sourceLang?.value && sourceLang.value !== "auto"
+        ? sourceLang.value
+        : lastDetectedLang || "en";
+    if (typeof playPronunciation === "function") {
+      playPronunciation(text, lang);
+    } else if (typeof speak === "function") {
+      speak(text, lang);
+    }
+  });
+
+  targetListenBtn?.addEventListener("click", () => {
+    if (!currentTranslation) return;
+    const lang = targetLang?.value || "en";
+    if (typeof playPronunciation === "function") {
+      playPronunciation(currentTranslation, lang);
+    } else if (typeof speak === "function") {
+      speak(currentTranslation, lang);
+    }
   });
 
   // Initial
