@@ -83,6 +83,7 @@
             </div>
             <textarea id="sourceText" placeholder="Type or paste text to translate..." rows="8"></textarea>
             <div class="panel-actions">
+              <button id="sourceListenBtn" class="action-btn">🔊 Listen</button>
               <button id="clearBtn" class="action-btn">Clear</button>
             </div>
           </div>
@@ -95,11 +96,15 @@
               <p class="placeholder-text">Translation will appear here</p>
             </div>
             <div class="panel-actions">
+              <button id="targetListenBtn" class="action-btn" disabled>🔊 Listen</button>
               <button id="copyBtn" class="action-btn" disabled>📋 Copy</button>
               <button id="favBtn" class="action-btn" disabled>☆ Favorite</button>
             </div>
           </div>
         </div>
+
+        <!-- Word Definition Card (auto-shown for single English words) -->
+        <div id="definitionCard" class="definition-card hidden"></div>
       </div>
 
       <!-- ===== DOCUMENT MODE ===== -->
@@ -189,6 +194,7 @@
 <script src="js/ui.js"></script>
 <script src="js/translator.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/dictionary.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/text-mode.js"></script>
 <script src="js/document-mode.js"></script>
